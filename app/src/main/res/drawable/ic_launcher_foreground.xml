@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 48 minor outer radial ticks -->
+    <path
+        android:pathData="M57.06,24.86L57.30,22.57M60.09,25.34L60.57,23.09M63.05,26.13L63.76,23.95M65.92,27.23L66.85,25.13M71.22,30.30L72.57,28.44M73.61,32.23L75.14,30.52M75.77,34.39L77.48,32.86M77.70,36.78L79.56,35.43M80.77,42.08L82.87,41.15M81.87,44.95L84.05,44.24M82.66,47.91L84.91,47.43M83.14,50.94L85.43,50.70M83.14,57.06L85.43,57.30M82.66,60.09L84.91,60.57M81.87,63.05L84.05,63.76M80.77,65.92L82.87,66.85M77.70,71.22L79.56,72.57M75.77,73.61L77.48,75.14M73.61,75.77L75.14,77.48M71.22,77.70L72.57,79.56M65.92,80.77L66.85,82.87M63.05,81.87L63.76,84.05M60.09,82.66L60.57,84.91M57.06,83.14L57.30,85.43M50.94,83.14L50.70,85.43M47.91,82.66L47.43,84.91M44.95,81.87L44.24,84.05M42.08,80.77L41.15,82.87M36.78,77.70L35.43,79.56M34.39,75.77L32.86,77.48M32.23,73.61L30.52,75.14M30.30,71.22L28.44,72.57M27.23,65.92L25.13,66.85M26.13,63.05L23.95,63.76M25.34,60.09L23.09,60.57M24.86,57.06L22.57,57.30M24.86,50.94L22.57,50.70M25.34,47.91L23.09,47.43M26.13,44.95L23.95,44.24M27.23,42.08L25.13,41.15M30.30,36.78L28.44,35.43M32.23,34.39L30.52,32.86M34.39,32.23L32.86,30.52M36.78,30.30L35.43,28.44M42.08,27.23L41.15,25.13M44.95,26.13L44.24,23.95M47.91,25.34L47.43,23.09M50.94,24.86L50.70,22.57"
+        android:strokeColor="#C9A258"
+        android:strokeWidth="0.65"
+        android:strokeLineCap="round" />
+
+    <!-- 12 major hour radial ticks -->
+    <path
+        android:pathData="M54.00,25.80L54.00,22.20M68.10,29.58L69.90,26.46M78.42,39.90L81.54,38.10M82.20,54.00L85.80,54.00M78.42,68.10L81.54,69.90M68.10,78.42L69.90,81.54M54.00,82.20L54.00,85.80M39.90,78.42L38.10,81.54M29.58,68.10L26.46,69.90M25.80,54.00L22.20,54.00M29.58,39.90L26.46,38.10M39.90,29.58L38.10,26.46"
+        android:strokeColor="#E2C07A"
+        android:strokeWidth="1.15"
+        android:strokeLineCap="round" />
+
+    <!-- Soft glow halo under the main focus arc -->
+    <path
+        android:pathData="M54.00,29.20A24.8,24.8 0 1,1 39.42,33.94"
+        android:strokeColor="#33D6AE62"
+        android:strokeWidth="5.4"
+        android:strokeLineCap="butt" />
+
+    <!-- Open circular chronograph arc (champagne gold gradient) -->
+    <path
+        android:pathData="M54.00,29.20A24.8,24.8 0 1,1 39.42,33.94"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="butt">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="28"
+                android:endX="54"
+                android:endY="80">
+                <item android:color="#F0D599" android:offset="0.0" />
+                <item android:color="#D6AE62" android:offset="0.55" />
+                <item android:color="#B89149" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Sleek tapered angled dial hand -->
+    <path
+        android:pathData="M54.70,54.78L68.50,41.41L68.03,40.89L53.30,53.22Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="54"
+                android:endX="68"
+                android:endY="41">
+                <item android:color="#E2C07A" android:offset="0.0" />
+                <item android:color="#F0D599" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Center pivot glow -->
+    <path
+        android:fillColor="#40E2C07A"
+        android:pathData="M54,49.4A4.6,4.6 0 1,1 53.99,49.4Z" />
+
+    <!-- Solid champagne gold center pivot dot -->
+    <path
+        android:fillColor="#E2C07A"
+        android:pathData="M54,51.4A2.6,2.6 0 1,1 53.99,51.4Z" />
+</vector>
