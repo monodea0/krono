@@ -19,12 +19,12 @@ import kotlin.math.roundToInt
 
 data class KronoUiState(
     val activeTab: KronoTab = KronoTab.FOCUS,
-    val profileName: String = "Dea",
+    val profileName: String = "You",
     val clockMode: ClockMode = ClockMode.PRESETS,
     val selectedPresetId: String = "52-17",
     val animedoroWorkMin: Int = 45,
     val ultradianBreakMin: Int = 20,
-    val weeklyGoalHours: Int = 12,
+    val weeklyGoalHours: Int = 10,
     val scheduleMode: ScheduleMode = ScheduleMode.FIVE_TWO,
     val quotaDays: Int = 4,
     val chimeEnabled: Boolean = true,
@@ -39,24 +39,24 @@ data class KronoUiState(
     val activeTaskId: String? = null,
     val burstTrigger: Int = 0,
 
-    // Calendar & history
+    // Calendar & history (starts truly empty)
     val calendarExpanded: Boolean = false,
     val selectedDay: LocalDate? = null,
     val history: Map<LocalDate, DayActivity> = emptyMap(),
     val recentLog: List<SessionLog> = emptyList(),
     val totalMinutes: Int = 0,
     val totalSessions: Int = 0,
-    val bestStreak: Int = 12,
+    val bestStreak: Int = 0,
     val modeMinutes: Map<String, Int> = emptyMap(),
 
-    // Tasks (merged into Focus)
+    // Tasks (merged into Focus, starts empty)
     val tasks: List<TimeboxTask> = emptyList(),
     val taskFilter: TaskFilter = TaskFilter.ALL,
 
     // Ambient Sounds
     val masterVolume: Float = 0.75f,
-    val mixerVolumes: Map<String, Float> = mapOf("rain" to 0.65f, "thunder" to 0.30f, "brown" to 0.25f),
-    val activeMixName: String = "Midnight Rain",
+    val mixerVolumes: Map<String, Float> = emptyMap(),
+    val activeMixName: String = "Custom Mix",
     val audioPlaying: Boolean = false,
     val sleepMinutesSelected: Int = 0,
     val sleepSecondsLeft: Int = 0,
@@ -70,48 +70,8 @@ class KronoViewModel : ViewModel() {
     private var timerJob: Job? = null
     private var sleepJob: Job? = null
 
-    private val _state = MutableStateFlow(buildDemoState())
+    private val _state = MutableStateFlow(KronoUiState())
     val state: StateFlow<KronoUiState> = _state.asStateFlow()
-
-    private fun buildDemoState(): KronoUiState {
-        val today = LocalDate.now()
-        val samples = listOf(104, 52, 0, 145, 95, 50, 0, 120, 185, 90, 0, 105, 52, 45, 0, 155, 110, 80, 0, 195, 92)
-        val map = mutableMapOf<LocalDate, DayActivity>()
-        var totMin = 0
-        var totSes = 0
-        samples.forEachIndexed { i, raw ->
-            val d = today.minusDays((i + 1).toLong())
-            val mins = if (d.dayOfWeek == DayOfWeek.SATURDAY || d.dayOfWeek == DayOfWeek.SUNDAY) {
-                if (i % 5 == 0) 45 else 0
-            } else raw
-            if (mins > 0) {
-                val s = max(1, (mins / 50.0).roundToInt())
-                map[d] = DayActivity(mins, s)
-                totMin += mins
-                totSes += s
-            }
-        }
-        map[today] = DayActivity(52, 1)
-        totMin += 52
-        totSes += 1
-
-        return KronoUiState(
-            history = map,
-            totalMinutes = totMin,
-            totalSessions = totSes,
-            modeMinutes = mapOf("52-17" to 520, "90-20" to 360, "50-10" to 250, "animedoro" to 270, "flow" to 310, "timebox" to 210),
-            recentLog = listOf(
-                SessionLog("r1", "52/17 Rule", 52, today, "Focus"),
-                SessionLog("r2", "Flowmodoro", 65, today.minusDays(1), "13m break"),
-                SessionLog("r3", "Animedoro", 45, today.minusDays(2), "1 episode")
-            ),
-            tasks = listOf(
-                TimeboxTask("t1", "Kotlin Compose clock morph animation", 45, "Coding"),
-                TimeboxTask("t2", "Design streak-safe calendar logic", 30, "Deep Work"),
-                TimeboxTask("t3", "Review Ultradian study notes", 50, "Study", TaskStatus.DONE)
-            )
-        )
-    }
 
     fun selectTab(tab: KronoTab) = _state.update { it.copy(activeTab = tab) }
 
@@ -133,6 +93,7 @@ class KronoViewModel : ViewModel() {
     fun toggleChime() = _state.update { it.copy(chimeEnabled = !it.chimeEnabled) }
     fun updateProfileName(name: String) = _state.update { it.copy(profileName = name.ifBlank { it.profileName }) }
     fun toggleCalendarExpanded() = _state.update { it.copy(calendarExpanded = !it.calendarExpanded) }
+    fun collapseCalendar() = _state.update { it.copy(calendarExpanded = false) }
     fun selectDay(date: LocalDate?) = _state.update { it.copy(selectedDay = if (it.selectedDay == date) null else date) }
     fun setTaskFilter(filter: TaskFilter) = _state.update { it.copy(taskFilter = filter) }
     fun clearToast() = _state.update { it.copy(toastMessage = null) }
@@ -406,12 +367,15 @@ class KronoViewModel : ViewModel() {
         val today = LocalDate.now()
         var streak = 0
         var shields = 0
-        for (i in 0..180) {
-            val d = today.minusDays(i.toLong())
-            if ((s.history[d]?.minutes ?: 0) > 0) streak++
-            else if (isProtectedRestDay(d, s)) { streak++; shields++ }
-            else if (i == 0) continue
-            else break
+        val hasAnyActivity = s.history.values.any { it.minutes > 0 }
+        if (hasAnyActivity) {
+            for (i in 0..180) {
+                val d = today.minusDays(i.toLong())
+                if ((s.history[d]?.minutes ?: 0) > 0) streak++
+                else if (isProtectedRestDay(d, s)) { streak++; shields++ }
+                else if (i == 0) continue
+                else break
+            }
         }
         val mon = today.with(DayOfWeek.MONDAY)
         var weekMin = 0
@@ -435,8 +399,8 @@ class KronoViewModel : ViewModel() {
 
     fun resetData() {
         stopTimer()
-        _state.value = buildDemoState()
-        _state.update { it.copy(toastMessage = "Demo activity restored") }
+        audioEngine.stop()
+        _state.value = KronoUiState(toastMessage = "All data cleared")
     }
 
     override fun onCleared() {
