@@ -1,5 +1,6 @@
 package com.example.krono.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,6 +37,15 @@ fun KronoApp(vm: KronoViewModel = viewModel()) {
     val state by vm.state.collectAsState()
     val preset = vm.activePreset(state)
 
+    // System back button / swipe-back rewinds layers instead of exiting the app
+    BackHandler(enabled = state.clockStageOpen || state.calendarExpanded || state.activeTab != KronoTab.FOCUS) {
+        when {
+            state.clockStageOpen -> vm.closeClockStage()
+            state.calendarExpanded -> vm.collapseCalendar()
+            state.activeTab != KronoTab.FOCUS -> vm.selectTab(KronoTab.FOCUS)
+        }
+    }
+
     LaunchedEffect(state.toastMessage) {
         if (state.toastMessage != null) {
             delay(2400)
@@ -58,7 +68,7 @@ fun KronoApp(vm: KronoViewModel = viewModel()) {
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(98.dp)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, KronoColors.Bg.copy(alpha = 0.85f), KronoColors.Bg)))
+                .background(Brush.verticalGradient(listOf(Color.Transparent, KronoColors.Bg.copy(alpha = 0.88f), KronoColors.Bg)))
         )
 
         // Floating Bottom Pill Navigation (3 tabs: Focus, Sounds, Profile)
@@ -69,7 +79,7 @@ fun KronoApp(vm: KronoViewModel = viewModel()) {
                 .padding(bottom = 16.dp)
                 .clip(CircleShape)
                 .background(Color(0xE61C1B17))
-                .border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape)
+                .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -88,14 +98,14 @@ fun KronoApp(vm: KronoViewModel = viewModel()) {
                     .padding(bottom = 86.dp)
                     .clip(CircleShape)
                     .background(KronoColors.CardElevated)
-                    .border(1.dp, KronoColors.Gold.copy(alpha = 0.5f), CircleShape)
+                    .border(1.dp, KronoColors.Gold.copy(alpha = 0.55f), CircleShape)
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Text(msg, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = KronoColors.GoldPale)
             }
         }
 
-        // Full-Screen Animated Clock Stage
+        // Full-Screen Animated Expanding Clock Stage
         ClockStageOverlay(
             state = state,
             presetTitle = preset.name,
@@ -120,7 +130,7 @@ private fun PillNavIcon(
             .size(width = 48.dp, height = 40.dp)
             .clip(CircleShape)
             .background(if (selected) KronoColors.GoldSoft else Color.Transparent)
-            .border(1.dp, if (selected) KronoColors.Gold.copy(alpha = 0.45f) else Color.Transparent, CircleShape)
+            .border(1.dp, if (selected) KronoColors.Gold.copy(alpha = 0.5f) else Color.Transparent, CircleShape)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
