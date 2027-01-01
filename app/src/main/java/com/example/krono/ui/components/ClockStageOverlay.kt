@@ -19,10 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,11 +47,16 @@ fun ClockStageOverlay(
 ) {
     AnimatedVisibility(
         visible = state.clockStageOpen,
-        enter = fadeIn(tween(260)) + scaleIn(
-            initialScale = 0.90f,
-            animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)
+        enter = fadeIn(tween(240)) + scaleIn(
+            initialScale = 0.58f,
+            transformOrigin = TransformOrigin(0.55f, 0.45f),
+            animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)
         ),
-        exit = fadeOut(tween(200)) + scaleOut(targetScale = 0.94f)
+        exit = fadeOut(tween(190)) + scaleOut(
+            targetScale = 0.68f,
+            transformOrigin = TransformOrigin(0.55f, 0.45f),
+            animationSpec = tween(190)
+        )
     ) {
         val infinite = rememberInfiniteTransition(label = "orbit")
         val orbitAngle by infinite.animateFloat(
@@ -61,9 +67,18 @@ fun ClockStageOverlay(
         )
         val haloAlpha by infinite.animateFloat(
             initialValue = 0.16f,
-            targetValue = 0.34f,
+            targetValue = 0.36f,
             animationSpec = infiniteRepeatable(tween(2200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
             label = "haloAlpha"
+        )
+
+        // Subtle inner dial pop on open
+        var popped by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { popped = true }
+        val dialScale by animateFloatAsState(
+            targetValue = if (popped) 1f else 0.82f,
+            animationSpec = spring(dampingRatio = 0.66f, stiffness = Spring.StiffnessMedium),
+            label = "dialScale"
         )
 
         val ringColor = when {
@@ -89,8 +104,8 @@ fun ClockStageOverlay(
                 .fillMaxSize()
                 .background(
                     Brush.radialGradient(
-                        colors = listOf(ringColor.copy(alpha = if (state.timerRunning) haloAlpha else 0.10f), KronoColors.Bg),
-                        radius = 850f
+                        colors = listOf(ringColor.copy(alpha = if (state.timerRunning) haloAlpha else 0.12f), KronoColors.Bg),
+                        radius = 880f
                     )
                 )
                 .statusBarsPadding()
@@ -117,7 +132,7 @@ fun ClockStageOverlay(
                             Icon(Icons.Rounded.Home, contentDescription = "Home", tint = KronoColors.TextPrimary, modifier = Modifier.size(18.dp))
                         }
                         Column {
-                            Text(presetTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(presetTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KronoColors.TextPrimary)
                             Text(if (state.timerRunning) "In session" else "Ready when you are", fontSize = 11.sp, color = KronoColors.TextSecondary)
                         }
                     }
@@ -140,9 +155,12 @@ fun ClockStageOverlay(
                     }
                 }
 
-                // Animated Hero Clock Gauge
+                // Animated Expanding Hero Clock Gauge
                 Box(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .graphicsLayer { scaleX = dialScale; scaleY = dialScale },
                     contentAlignment = Alignment.Center
                 ) {
                     Box(modifier = Modifier.size(296.dp), contentAlignment = Alignment.Center) {
@@ -152,7 +170,7 @@ fun ClockStageOverlay(
                                 .rotate(if (state.timerRunning) orbitAngle else 0f)
                         ) {
                             drawCircle(
-                                color = ringColor.copy(alpha = 0.25f),
+                                color = ringColor.copy(alpha = 0.28f),
                                 radius = size.minDimension / 2f,
                                 style = Stroke(
                                     width = 1.6.dp.toPx(),
@@ -180,8 +198,8 @@ fun ClockStageOverlay(
                             Box(
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .background(ringColor.copy(alpha = 0.14f))
-                                    .border(1.dp, ringColor.copy(alpha = 0.35f), CircleShape)
+                                    .background(ringColor.copy(alpha = 0.16f))
+                                    .border(1.dp, ringColor.copy(alpha = 0.38f), CircleShape)
                                     .padding(horizontal = 12.dp, vertical = 4.dp)
                             ) {
                                 Text(
