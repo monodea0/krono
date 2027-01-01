@@ -36,11 +36,13 @@ class AmbientAudioEngine {
 
     fun start(scope: CoroutineScope) {
         if (audioJob?.isActive == true) return
-        val minBuf = AudioTrack.getMinBufferSize(
+        val sysMin = AudioTrack.getMinBufferSize(
             sampleRate,
             AudioFormat.CHANNEL_OUT_MONO,
             AudioFormat.ENCODING_PCM_16BIT
-        ).coerceAtLeast(sampleRate / 2)
+        ).coerceAtLeast(4096)
+        // Must be an even multiple of frame size (2 bytes for 16-bit mono PCM)
+        val minBuf = ((sysMin.coerceAtLeast(sampleRate) + 3) / 4) * 4
 
         val track = AudioTrack.Builder()
             .setAudioAttributes(
