@@ -106,21 +106,27 @@ object KronoCatalog {
     )
 
     val soundChannels = listOf(
-        SoundChannel("rain", "Soft Rain", "Gentle window rain"),
-        SoundChannel("heavyRain", "Downpour", "Steady heavy storm"),
-        SoundChannel("thunder", "Thunder", "Low rolling rumble"),
-        SoundChannel("ocean", "Ocean Surf", "Rhythmic coastal tide"),
-        SoundChannel("wind", "Night Breeze", "Sweeping forest air"),
-        SoundChannel("fire", "Campfire", "Warm hearth crackle"),
-        SoundChannel("brown", "Brown Noise", "Deep velvety rumble"),
-        SoundChannel("binaural", "Theta Hum", "4Hz relaxation drone")
+        SoundChannel("rain", "Soft Rain", "Warm rain pattering on glass"),
+        SoundChannel("heavyRain", "Heavy Rain", "Deep muffled storm on a roof"),
+        SoundChannel("thunder", "Distant Thunder", "Slow rolling sub-bass thunder"),
+        SoundChannel("ocean", "Ocean Surf", "Slow 9-second coastal wave cycle"),
+        SoundChannel("wind", "Night Breeze", "Gentle low sweeping pine wind"),
+        SoundChannel("fire", "Campfire", "Cozy hearth glow & soft wood pops"),
+        SoundChannel("brown", "Brown Noise", "Deep velvety low-end blanket"),
+        SoundChannel("pink", "Pink Noise", "Balanced smooth distraction mask"),
+        SoundChannel("fan", "Box Fan", "Warm steady bedroom fan hum"),
+        SoundChannel("train", "Night Train", "Muffled rail cadence & cabin rumble"),
+        SoundChannel("drone", "Warm Drone", "Peaceful breathing A-fifth ambient pad"),
+        SoundChannel("binaural", "Theta Sleep", "Soft 110/114Hz (4Hz) relaxation beat")
     )
 
     val soundPresets = listOf(
-        SoundPreset("midnight", "Midnight Rain", mapOf("rain" to 0.65f, "thunder" to 0.30f, "brown" to 0.25f)),
-        SoundPreset("cabin", "Cozy Cabin", mapOf("fire" to 0.65f, "heavyRain" to 0.35f, "wind" to 0.20f)),
-        SoundPreset("deepSleep", "Deep Sleep", mapOf("brown" to 0.60f, "ocean" to 0.40f, "binaural" to 0.25f)),
-        SoundPreset("stormFocus", "Storm Focus", mapOf("heavyRain" to 0.55f, "thunder" to 0.40f, "wind" to 0.30f))
+        SoundPreset("midnight", "Midnight Rain", mapOf("rain" to 0.65f, "thunder" to 0.35f, "brown" to 0.25f)),
+        SoundPreset("cabin", "Cozy Cabin", mapOf("fire" to 0.60f, "heavyRain" to 0.35f, "wind" to 0.22f)),
+        SoundPreset("nightTrain", "Night Train", mapOf("train" to 0.65f, "rain" to 0.35f, "brown" to 0.20f)),
+        SoundPreset("bedroomFan", "Bedroom Fan", mapOf("fan" to 0.65f, "pink" to 0.30f)),
+        SoundPreset("deepSleep", "Deep Sleep", mapOf("brown" to 0.55f, "ocean" to 0.40f, "binaural" to 0.22f)),
+        SoundPreset("warmHorizon", "Warm Horizon", mapOf("drone" to 0.55f, "wind" to 0.25f, "ocean" to 0.30f))
     )
 
     val taskTags = listOf("Deep Work", "Coding", "Study", "Writing", "Admin")
